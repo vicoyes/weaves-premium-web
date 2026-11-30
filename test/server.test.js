@@ -327,3 +327,33 @@ describe('servidor', () => {
     off.server.close();
   });
 });
+
+describe('dominio heredado', () => {
+  let ctx;
+  before(async () => { ctx = await start({ rateLimitMax: 1000 }); });
+  after(() => ctx.server.close());
+
+  test('weavewp.com responde 301 a getweaves.com con ruta y query', async () => {
+    const r = await request(ctx.port, { path: '/pages/contacto.html?utm_source=x', headers: { host: 'weavewp.com' } });
+    assert.equal(r.status, 301);
+    assert.equal(r.headers.location, 'https://getweaves.com/pages/contacto.html?utm_source=x');
+  });
+
+  test('el www heredado redirige igual', async () => {
+    const r = await request(ctx.port, { path: '/en/services/', headers: { host: 'www.weavewp.com' } });
+    assert.equal(r.status, 301);
+    assert.equal(r.headers.location, 'https://getweaves.com/en/services/');
+  });
+
+  test('/health y la API no redirigen desde el dominio heredado', async () => {
+    const h = await request(ctx.port, { path: '/health', headers: { host: 'weavewp.com' } });
+    assert.equal(h.status, 200);
+    const a = await request(ctx.port, { method: 'OPTIONS', path: '/api/contacto', headers: { host: 'weavewp.com' } });
+    assert.notEqual(a.status, 301);
+  });
+
+  test('el dominio de marca sirve normal', async () => {
+    const r = await request(ctx.port, { path: '/', headers: { host: 'getweaves.com' } });
+    assert.equal(r.status, 200);
+  });
+});

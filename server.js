@@ -16,6 +16,9 @@ const BRAND_DARK = '#1E2A4A';
 const BRAND_TEAL = '#00B4A6';
 const BRAND_TEAL_DARK = '#0F766E';
 const SITE_URL = 'https://getweaves.com';
+// Dominio de marca. weavewp.com sigue resolviendo al mismo sitio durante la transición:
+// se responde 301 permanente para no partir señales con el buscador.
+const LEGACY_HOSTS = new Set(['weavewp.com', 'www.weavewp.com']);
 const WHATSAPP_URL = 'https://wa.me/573219610765?text=Hola%2C%20acabo%20de%20enviar%20una%20solicitud%20en%20la%20web';
 
 const MIME = {
@@ -713,6 +716,14 @@ function createApp(options = {}) {
     try {
       const url = new URL(req.url, 'http://localhost');
       const pathname = url.pathname;
+
+      // 301 del dominio heredado al de marca. Se excluyen /health (sondas) y /api/* (una
+      // página antigua en caché todavía puede enviar el formulario y un 301 lo convertiría en GET).
+      const host = String(req.headers.host || '').split(':')[0].toLowerCase();
+      if (LEGACY_HOSTS.has(host) && pathname !== '/health' && !pathname.startsWith('/api/')) {
+        res.writeHead(301, { Location: `${SITE_URL}${pathname}${url.search}` });
+        return res.end();
+      }
 
       if (pathname === '/health') return sendJson(res, 200, { ok: true });
 
