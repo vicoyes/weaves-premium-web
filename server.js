@@ -20,6 +20,8 @@ const SITE_URL = 'https://getweaves.com';
 // se responde 301 permanente para no partir señales con el buscador.
 const LEGACY_HOSTS = new Set(['weavewp.com', 'www.weavewp.com']);
 const WHATSAPP_URL = 'https://wa.me/573219610765?text=Hola%2C%20acabo%20de%20enviar%20una%20solicitud%20en%20la%20web';
+const TURNSTILE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+const DEFAULT_TURNSTILE_HOSTNAMES = 'getweaves.com,www.getweaves.com';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -139,9 +141,9 @@ function pageHtml(title, message, ok, lang = 'es') {
 </main></body></html>`;
 }
 
-function sendResult(req, res, status, ok, message) {
+function sendResult(req, res, status, ok, message, extra) {
   if (wantsJson(req)) {
-    return sendJson(res, status, ok ? { ok: true } : { ok: false, error: message });
+    return sendJson(res, status, ok ? { ok: true, ...extra } : { ok: false, error: message, ...extra });
   }
   const lang = req.contactLang || 'es';
   const html = ok
@@ -189,6 +191,19 @@ async function parseBody(req) {
 
 // ---------- configuración y correo ----------
 
+function allowedTurnstileHostnames(env) {
+  const parsed = String(env.TURNSTILE_HOSTNAMES ?? '')
+    .split(',')
+    .map((h) => h.trim().toLowerCase())
+    .filter(Boolean);
+  if (parsed.length > 0) return new Set(parsed);
+  return new Set(
+    DEFAULT_TURNSTILE_HOSTNAMES.split(',')
+      .map((h) => h.trim().toLowerCase())
+      .filter(Boolean),
+  );
+}
+
 function loadConfig(env) {
   const port = Number(env.SMTP_PORT || 465);
   return {
@@ -200,6 +215,8 @@ function loadConfig(env) {
     from: env.MAIL_FROM || env.SMTP_USER || '',
     to: env.MAIL_TO || 'thevikoyes@gmail.com,info@weavewp.com',
     forwardUrl: env.N8N_FORWARD_WEBHOOK_URL || '',
+    turnstileSecret: String(env.TURNSTILE_SECRET || '').trim(),
+    turnstileHostnames: allowedTurnstileHostnames(env),
   };
 }
 
@@ -443,10 +460,77 @@ function createApp(options = {}) {
   const fetchImpl = options.fetch || globalThis.fetch;
   const rateMax = options.rateLimitMax ?? 10;
   const rateWindow = options.rateLimitWindowMs ?? 15 * 60 * 1000;
+  const turnstileTimeoutMs = options.turnstileTimeoutMs ?? 5000;
   const now = options.now || (() => new Date());
   let transporter = options.transporter || null;
   const hits = new Map();
   const blocked = blockedIps(env);
+
+  async function verifyTurnstile(token, ip) {
+    if (!config.turnstileSecret || config.turnstileHostnames.size === 0) {
+      console.error('[turnstile] TURNSTILE_SECRET o TURNSTILE_HOSTNAMES no configurado.');
+      return { ok: false, reason: 'not_configured', status: 503, retry: false };
+    }
+    const cleanToken = typeof token === 'string' ? token.trim() : '';
+    if (!cleanToken) {
+      return { ok: false, reason: 'missing_token', status: 400, retry: true };
+    }
+    if (typeof fetchImpl !== 'function') {
+      console.error('[turnstile] fetch no disponible.');
+      return { ok: false, reason: 'network_error', status: 502, retry: true };
+    }
+
+    const params = new URLSearchParams();
+    params.set('secret', config.turnstileSecret);
+    params.set('response', cleanToken);
+    if (ip && ip !== 'desconocida') params.set('remoteip', ip);
+
+    let resp;
+    try {
+      resp = await fetchImpl(TURNSTILE_VERIFY_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: params.toString(),
+        signal: AbortSignal.timeout(turnstileTimeoutMs),
+      });
+    } catch (err) {
+      console.error('[turnstile] error de red/timeout:', err && err.name ? err.name : 'Error');
+      return { ok: false, reason: 'network_error', status: 502, retry: true };
+    }
+
+    if (!resp || !resp.ok) {
+      console.warn('[turnstile] respuesta HTTP no válida:', resp && resp.status);
+      return { ok: false, reason: 'upstream_error', status: 502, retry: true };
+    }
+
+    let data;
+    try {
+      data = await resp.json();
+    } catch {
+      console.warn('[turnstile] respuesta no-JSON de siteverify.');
+      return { ok: false, reason: 'invalid_response', status: 502, retry: true };
+    }
+
+    if (!data || typeof data !== 'object' || typeof data.success !== 'boolean') {
+      console.warn('[turnstile] formato de respuesta inesperado.');
+      return { ok: false, reason: 'invalid_response', status: 502, retry: true };
+    }
+
+    if (data.success !== true) {
+      const codes = Array.isArray(data['error-codes']) ? data['error-codes'].map(String) : [];
+      console.warn('[turnstile] verificación rechazada:', codes.join(',') || 'unknown');
+      const expiredOrDuplicate = codes.includes('timeout-or-duplicate');
+      return { ok: false, reason: expiredOrDuplicate ? 'expired_or_duplicate' : 'rejected', status: 403, retry: true };
+    }
+
+    const host = typeof data.hostname === 'string' ? data.hostname.trim().toLowerCase() : '';
+    if (!host || !config.turnstileHostnames.has(host)) {
+      console.warn('[turnstile] hostname no permitido:', host || '(vacío)');
+      return { ok: false, reason: 'invalid_hostname', status: 403, retry: true };
+    }
+
+    return { ok: true };
+  }
 
   function getTransporter() {
     if (!transporter) {
@@ -540,10 +624,20 @@ function createApp(options = {}) {
     const english = body.lang === 'en' || (!body.lang && body.idioma === 'en');
     const errors = english ? {
       name: 'Enter your name.', company: 'Enter your company name.', email: 'Enter a valid email address.',
-      privacy: 'We need your privacy consent to respond.', send: 'We could not send the form. Try again or email info@weavewp.com.'
+      privacy: 'We need your privacy consent to respond.', send: 'We could not send the form. Try again or email info@weavewp.com.',
+      turnstileConfig: 'The form is temporarily unavailable due to a configuration error. Please email info@weavewp.com.',
+      turnstileMissing: 'Please complete the security verification before submitting the form.',
+      turnstileExpired: 'The security verification expired or was already used. Please complete it again and try again.',
+      turnstileInvalid: 'We could not validate the security verification. Please try again.',
+      turnstileUnavailable: 'We could not check the security verification right now. Try again in a few seconds or email info@weavewp.com.',
     } : {
       name: 'Escribe tu nombre.', company: 'Escribe el nombre de tu empresa.', email: 'Escribe un correo válido.',
-      privacy: 'Necesitamos tu autorización de privacidad para poder responderte.', send: 'No pudimos enviar el formulario. Inténtalo de nuevo o escríbenos a info@weavewp.com.'
+      privacy: 'Necesitamos tu autorización de privacidad para poder responderte.', send: 'No pudimos enviar el formulario. Inténtalo de nuevo o escríbenos a info@weavewp.com.',
+      turnstileConfig: 'El formulario no está disponible temporalmente por un error de configuración. Escríbenos a info@weavewp.com.',
+      turnstileMissing: 'Completa la verificación de seguridad antes de enviar el formulario.',
+      turnstileExpired: 'La verificación de seguridad caducó o ya se usó. Vuelve a completarla e inténtalo de nuevo.',
+      turnstileInvalid: 'No pudimos validar la verificación de seguridad. Inténtalo de nuevo.',
+      turnstileUnavailable: 'No pudimos comprobar la verificación de seguridad en este momento. Inténtalo de nuevo en unos segundos o escríbenos a info@weavewp.com.',
     };
     if (d.nombre.length < 2) return sendResult(req, res, 400, false, errors.name);
     if (d.empresa.length < 2) return sendResult(req, res, 400, false, errors.company);
@@ -551,6 +645,30 @@ function createApp(options = {}) {
     if (!d.privacidad) return sendResult(req, res, 400, false, errors.privacy);
 
     const ip = clientIp(req);
+    const rawToken = body['cf-turnstile-response'] !== undefined && body['cf-turnstile-response'] !== null && body['cf-turnstile-response'] !== ''
+      ? body['cf-turnstile-response']
+      : body.turnstile_token;
+    const turnstile = await verifyTurnstile(rawToken, ip);
+    if (!turnstile.ok) {
+      const turnstileMessages = {
+        not_configured: errors.turnstileConfig,
+        missing_token: errors.turnstileMissing,
+        expired_or_duplicate: errors.turnstileExpired,
+        rejected: errors.turnstileInvalid,
+        invalid_hostname: errors.turnstileInvalid,
+        network_error: errors.turnstileUnavailable,
+        upstream_error: errors.turnstileUnavailable,
+        invalid_response: errors.turnstileUnavailable,
+      };
+      return sendResult(
+        req,
+        res,
+        turnstile.status,
+        false,
+        turnstileMessages[turnstile.reason] || errors.turnstileInvalid,
+        turnstile.retry ? { retry: true } : undefined,
+      );
+    }
     const signals = spamSignals(d);
     const current = now();
     const fecha = formatDate(current);

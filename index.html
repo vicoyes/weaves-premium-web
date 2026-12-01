@@ -33,12 +33,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Weaves | Automatización con IA y operaciones gestionadas</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=20261125-1">
+<link rel="stylesheet" href="css/styles.css?v=20261130-2">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
     <!-- Start cookieyes banner --> <script id="cookieyes" type="text/javascript" src="https://cdn-cookieyes.com/client_data/dc631879d65242ce24a26ab58c89d599/script.js"></script> <!-- End cookieyes banner -->
     <!-- Umami: analítica propia, sin cookies -->
     <script defer src="https://analytics.weavewp.com/script.js" data-website-id="e6709a17-7e16-4762-8fa7-0f1dd75b4264" data-domains="getweaves.com,www.getweaves.com"></script>
     <script defer src="/js/analytics-events.js?v=20261124-2"></script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
 <body>
 
@@ -685,6 +686,18 @@
       <input type="hidden" name="utm_campaign" value="">
       <input type="hidden" name="enviado_en" value="">
 
+      <div class="cf-turnstile-wrap" role="group" aria-label="Verificación de seguridad">
+        <div class="cf-turnstile"
+             data-sitekey="0x4AAAAAAGahik7-M_eb4rAc"
+             data-theme="dark"
+             data-language="es"
+             data-size="flexible"></div>
+        <p class="cf-error" id="cf-turnstile-err" role="alert" hidden>Completa la verificación de seguridad para poder enviar el formulario.</p>
+        <noscript>
+          <p class="cf-noscript">Este formulario requiere JavaScript para completar la verificación de seguridad. Activa JavaScript o escríbenos directamente a <a href="mailto:info@weavewp.com">info@weavewp.com</a>.</p>
+        </noscript>
+      </div>
+
       <button type="submit" class="cf-submit">
         <span class="cf-submit-label">Enviar y pedir la llamada</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
@@ -721,7 +734,7 @@
 </footer>
 </div>
 
-<script src="js/contact-form.js?v=20261123-7" defer></script>
+<script src="js/contact-form.js?v=20261130-2" defer></script>
 <script src="js/components-loader.js?v=20261125-1"></script>
 <script type="module" src="js/hero-scene.js?v=20261125-3"></script>
 <script>

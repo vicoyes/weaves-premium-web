@@ -14,13 +14,19 @@
     if (script && script.src) base = script.src.replace(/js\/contact-form-loader\.js.*$/, '');
 
     var english = document.documentElement.lang === 'en';
-    fetch(base + 'components/' + (english ? 'contact-form-en.html' : 'contact-form.html') + '?v=20261124-1', { cache: 'no-store' })
+    fetch(base + 'components/' + (english ? 'contact-form-en.html' : 'contact-form.html') + '?v=20261130-2', { cache: 'no-store' })
         .then(function (r) {
             if (!r.ok) throw new Error('HTTP ' + r.status);
             return r.text();
         })
         .then(function (html) {
-            slots.forEach(function (slot) { slot.innerHTML = html; });
+            slots.forEach(function (slot) {
+                slot.innerHTML = html;
+                if (window.WeavesTurnstile && typeof window.WeavesTurnstile.mount === 'function') {
+                    window.WeavesTurnstile.mount(slot);
+                }
+                document.dispatchEvent(new CustomEvent('weave:contact-form-loaded', { detail: { slot: slot } }));
+            });
         })
         .catch(function () {
             slots.forEach(function (slot) {
