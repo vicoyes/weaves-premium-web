@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Weaves">
+  <rect width="64" height="64" rx="14" fill="#0B1220"/>
+  <g fill="#00B4A6">
+    <polygon points="18.08,19.89 34.27,19.89 31.36,27.81 20.98,27.81 25.92,42.64 23.23,49.97 7.04,49.97"/>
+    <polygon points="38.57,14.03 54.76,14.03 45.82,38.38 42.30,27.81 33.51,27.81"/>
+    <polygon points="23.17,29.31 41.12,29.31 47.14,47.39 29.19,47.39"/>
+  </g>
+  <circle cx="53.31" cy="46.28" r="3.65" fill="#FFFFFF"/>
+</svg>

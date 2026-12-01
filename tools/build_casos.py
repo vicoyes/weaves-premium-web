@@ -7,7 +7,7 @@ Contenido: solo hechos del material de Multica ya revisado. Sin cifras inventada
 import io
 import os
 
-ROOT = "/home/nexus/workspace/weaves-premium-web"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 NAV = """<div id="header-placeholder">
 <nav id="nav">
@@ -184,6 +184,13 @@ def page(c):
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{c['title']} | Weaves</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0B1220">
 <meta name="description" content="{c['desc']}">
 <meta property="og:title" content="{c['title']} | Weaves">
 <meta property="og:description" content="{c['desc']}">
@@ -719,7 +726,8 @@ CASOS = [
     },
 ]
 
-for c in CASOS:
-    out = os.path.join(ROOT, "pages", f"caso-{c['slug']}.html")
-    io.open(out, "w", encoding="utf-8").write(page(c))
-    print("escrito", out, os.path.getsize(out), "bytes")
+if __name__ == "__main__":
+    for c in CASOS:
+        out = os.path.join(ROOT, "pages", f"caso-{c['slug']}.html")
+        io.open(out, "w", encoding="utf-8").write(page(c))
+        print("escrito", out, os.path.getsize(out), "bytes")
