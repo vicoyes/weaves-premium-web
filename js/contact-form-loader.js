@@ -30,9 +30,9 @@
         })
         .catch(function () {
             slots.forEach(function (slot) {
-                slot.innerHTML = english ? '<p class="contact-fallback">We could not load the form. Email <a href="mailto:info@weavewp.com">info@weavewp.com</a> and we will respond.</p>' :
+                slot.innerHTML = english ? '<p class="contact-fallback">We could not load the form. Email <a href="mailto:info@getweaves.com">info@getweaves.com</a> and we will respond.</p>' :
                     '<p class="contact-fallback">No pudimos cargar el formulario. ' +
-                    'Escríbenos a <a href="mailto:info@weavewp.com">info@weavewp.com</a> y te contestamos igual.</p>';
+                    'Escríbenos a <a href="mailto:info@getweaves.com">info@getweaves.com</a> y te contestamos igual.</p>';
             });
         });
 })();

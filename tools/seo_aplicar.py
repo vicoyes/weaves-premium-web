@@ -156,7 +156,7 @@ OG_DEFAULT = "images/og/default.jpg"
 
 JSONLD_HOME_TMPL = """<script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
- {"@type":"Organization","@id":"__DOM__/#org","name":"Weaves","url":"__DOM__/","logo":"__DOM__/images/logo-weaves-on-dark.png","email":"info@weavewp.com","areaServed":["ES","MX","CO","AR","CL"],"description":"Operaciones gestionadas con IA: atención al cliente, seguimiento comercial y administración."},
+ {"@type":"Organization","@id":"__DOM__/#org","name":"Weaves","url":"__DOM__/","logo":"__DOM__/images/logo-weaves-on-dark.png","email":"info@getweaves.com","areaServed":["ES","MX","CO","AR","CL"],"description":"Operaciones gestionadas con IA: atención al cliente, seguimiento comercial y administración."},
  {"@type":"WebSite","@id":"__DOM__/#site","url":"__DOM__/","name":"Weaves","inLanguage":"es","publisher":{"@id":"__DOM__/#org"}}
 ]}
 </script>"""

@@ -667,7 +667,7 @@ describe('frontend Turnstile — HTML, CSS y JS', () => {
       assert.ok(html.includes(`data-theme="${item.theme}"`), `${item.file} debe indicar data-theme="${item.theme}"`);
       assert.ok(html.includes('data-size="flexible"'), `${item.file} debe indicar data-size="flexible" para evitar desbordamiento en 320px`);
       assert.match(html, /class="cf-turnstile-wrap[^"]*"[^>]*role="group"[^>]*aria-label=/, `${item.file} debe tener role="group" y aria-label`);
-      assert.match(html, /<noscript>[\s\S]*?info@weavewp\.com[\s\S]*?<\/noscript>/, `${item.file} debe avisar sin JS con correo alternativo`);
+      assert.match(html, /<noscript>[\s\S]*?info@getweaves\.com[\s\S]*?<\/noscript>/, `${item.file} debe avisar sin JS con correo alternativo`);
     }
   });
 
@@ -686,7 +686,7 @@ describe('frontend Turnstile — HTML, CSS y JS', () => {
       assert.ok(html.includes(`data-theme="${item.theme}"`), `${item.file} debe indicar data-theme="${item.theme}"`);
       assert.ok(html.includes('data-size="flexible"'), `${item.file} debe indicar data-size="flexible" para evitar desbordamiento en 320px`);
       assert.match(html, /class="cf-turnstile-wrap[^"]*"[^>]*role="group"[^>]*aria-label=/, `${item.file} debe tener role="group" y aria-label`);
-      assert.match(html, /<noscript>[\s\S]*?info@weavewp\.com[\s\S]*?<\/noscript>/, `${item.file} debe avisar sin JS con correo alternativo`);
+      assert.match(html, /<noscript>[\s\S]*?info@getweaves\.com[\s\S]*?<\/noscript>/, `${item.file} debe avisar sin JS con correo alternativo`);
     }
   });
 
@@ -864,7 +864,7 @@ describe('frontend Turnstile — comportamiento unitario de WeavesTurnstile', ()
 
 describe('frontend Turnstile — timeout/error y recuperación en controlador moderno (js/contact-form.js)', () => {
   for (const lang of ['es', 'en']) {
-    test(`timeout de carga (9s) muestra aviso visible (${lang.toUpperCase()}) con info@weavewp.com, conserva campos y recupera al reintentar`, async () => {
+    test(`timeout de carga (9s) muestra aviso visible (${lang.toUpperCase()}) con info@getweaves.com, conserva campos y recupera al reintentar`, async () => {
       const fetchCalls = [];
       const sb = loadModernContactFormSandbox({
         lang,
@@ -884,7 +884,7 @@ describe('frontend Turnstile — timeout/error y recuperación en controlador mo
       sb.clock.advance(2500);
       const fallback = sb.turnstileWrap.querySelector('.cf-turnstile-fallback');
       assert.ok(fallback && !fallback.hidden, 'debe mostrar aviso visible tras timeout de 8-10s');
-      assert.ok(fallback.innerHTML.includes('info@weavewp.com') || fallback.textContent.includes('info@weavewp.com'), 'debe ofrecer info@weavewp.com');
+      assert.ok(fallback.innerHTML.includes('info@getweaves.com') || fallback.textContent.includes('info@getweaves.com'), 'debe ofrecer info@getweaves.com');
       const retryBtn = fallback.querySelector('.cf-turnstile-retry');
       assert.ok(retryBtn, 'debe incluir botón de reintento');
       if (lang === 'en') {
@@ -933,7 +933,7 @@ describe('frontend Turnstile — timeout/error y recuperación en controlador mo
 
     const fallback = sb.turnstileWrap.querySelector('.cf-turnstile-fallback');
     assert.ok(fallback && !fallback.hidden, 'script error debe mostrar aviso visible inmediatamente');
-    assert.ok(fallback.textContent.includes('info@weavewp.com'));
+    assert.ok(fallback.textContent.includes('info@getweaves.com'));
     const retryBtn = fallback.querySelector('.cf-turnstile-retry');
     assert.ok(retryBtn);
 
@@ -966,7 +966,7 @@ describe('frontend Turnstile — timeout/error y recuperación en controlador mo
     rendered[0].opts['error-callback']();
     const fallback = sb.turnstileWrap.querySelector('.cf-turnstile-fallback');
     assert.ok(fallback && !fallback.hidden, 'error-callback debe mostrar aviso visible');
-    assert.ok(fallback.textContent.includes('info@weavewp.com'));
+    assert.ok(fallback.textContent.includes('info@getweaves.com'));
     const retryBtn = fallback.querySelector('.cf-turnstile-retry');
     assert.ok(retryBtn);
 
@@ -1145,7 +1145,7 @@ describe('frontend Turnstile — pruebas reales de DOM en controlador heredado (
 
     const fallback = sb.turnstileWrap.querySelector('.cf-turnstile-fallback');
     assert.ok(fallback && !fallback.hidden, 'script error en forms.js debe mostrar aviso visible inmediatamente');
-    assert.ok(fallback.textContent.includes('info@weavewp.com'));
+    assert.ok(fallback.textContent.includes('info@getweaves.com'));
     const retryBtn = fallback.querySelector('.cf-turnstile-retry');
     assert.ok(retryBtn);
     assert.equal(sb.fields.nameInput.value, 'Ana Pérez');
@@ -1180,7 +1180,7 @@ describe('frontend Turnstile — pruebas reales de DOM en controlador heredado (
       sb.clock.advance(9500);
       const fallback = sb.turnstileWrap.querySelector('.cf-turnstile-fallback');
       assert.ok(fallback && !fallback.hidden, 'debe mostrar aviso visible en forms.js tras timeout');
-      assert.ok(fallback.innerHTML.includes('info@weavewp.com') || fallback.textContent.includes('info@weavewp.com'));
+      assert.ok(fallback.innerHTML.includes('info@getweaves.com') || fallback.textContent.includes('info@getweaves.com'));
       const retryBtn = fallback.querySelector('.cf-turnstile-retry');
       assert.ok(retryBtn, 'debe incluir botón de reintento');
 

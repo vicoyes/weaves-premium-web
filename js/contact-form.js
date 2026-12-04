@@ -305,7 +305,7 @@
         turnstileError: 'We could not complete the security verification. Try again or email us — your information is still here.',
         turnstileUnavailable: 'We could not load the security verification. Disable blockers, retry, or email us directly — your information is still here.',
         turnstileRetry: 'Retry verification',
-        network: 'We could not send the form. Try again or email info@weavewp.com — your information is still here.'
+        network: 'We could not send the form. Try again or email info@getweaves.com — your information is still here.'
     } : {
         sending: 'Enviando…',
         submit: 'Enviar y pedir la llamada',
@@ -315,7 +315,7 @@
         turnstileError: 'No pudimos completar la verificación de seguridad. Inténtalo de nuevo o escríbenos — tus datos siguen aquí.',
         turnstileUnavailable: 'No pudimos cargar la verificación de seguridad. Desactiva bloqueadores, reintenta o escríbenos directamente — tus datos siguen aquí.',
         turnstileRetry: 'Reintentar verificación',
-        network: 'No pudimos enviar el formulario. Vuelve a intentarlo o escríbenos a info@weavewp.com — tus datos siguen aquí.'
+        network: 'No pudimos enviar el formulario. Vuelve a intentarlo o escríbenos a info@getweaves.com — tus datos siguen aquí.'
     };
 
     var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
@@ -371,8 +371,8 @@
             copy.appendChild(sep);
 
             var mailLink = document.createElement('a');
-            mailLink.href = 'mailto:info@weavewp.com';
-            mailLink.textContent = 'info@weavewp.com';
+            mailLink.href = 'mailto:info@getweaves.com';
+            mailLink.textContent = 'info@getweaves.com';
             copy.appendChild(mailLink);
             box.appendChild(copy);
 

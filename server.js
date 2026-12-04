@@ -213,7 +213,7 @@ function loadConfig(env) {
     user: env.SMTP_USER || '',
     pass: env.SMTP_PASS || '',
     from: env.MAIL_FROM || env.SMTP_USER || '',
-    to: env.MAIL_TO || 'thevikoyes@gmail.com,info@weavewp.com',
+    to: env.MAIL_TO || 'thevikoyes@gmail.com,info@getweaves.com',
     forwardUrl: env.N8N_FORWARD_WEBHOOK_URL || '',
     turnstileSecret: String(env.TURNSTILE_SECRET || '').trim(),
     turnstileHostnames: allowedTurnstileHostnames(env),
@@ -624,20 +624,20 @@ function createApp(options = {}) {
     const english = body.lang === 'en' || (!body.lang && body.idioma === 'en');
     const errors = english ? {
       name: 'Enter your name.', company: 'Enter your company name.', email: 'Enter a valid email address.',
-      privacy: 'We need your privacy consent to respond.', send: 'We could not send the form. Try again or email info@weavewp.com.',
-      turnstileConfig: 'The form is temporarily unavailable due to a configuration error. Please email info@weavewp.com.',
+      privacy: 'We need your privacy consent to respond.', send: 'We could not send the form. Try again or email info@getweaves.com.',
+      turnstileConfig: 'The form is temporarily unavailable due to a configuration error. Please email info@getweaves.com.',
       turnstileMissing: 'Please complete the security verification before submitting the form.',
       turnstileExpired: 'The security verification expired or was already used. Please complete it again and try again.',
       turnstileInvalid: 'We could not validate the security verification. Please try again.',
-      turnstileUnavailable: 'We could not check the security verification right now. Try again in a few seconds or email info@weavewp.com.',
+      turnstileUnavailable: 'We could not check the security verification right now. Try again in a few seconds or email info@getweaves.com.',
     } : {
       name: 'Escribe tu nombre.', company: 'Escribe el nombre de tu empresa.', email: 'Escribe un correo válido.',
-      privacy: 'Necesitamos tu autorización de privacidad para poder responderte.', send: 'No pudimos enviar el formulario. Inténtalo de nuevo o escríbenos a info@weavewp.com.',
-      turnstileConfig: 'El formulario no está disponible temporalmente por un error de configuración. Escríbenos a info@weavewp.com.',
+      privacy: 'Necesitamos tu autorización de privacidad para poder responderte.', send: 'No pudimos enviar el formulario. Inténtalo de nuevo o escríbenos a info@getweaves.com.',
+      turnstileConfig: 'El formulario no está disponible temporalmente por un error de configuración. Escríbenos a info@getweaves.com.',
       turnstileMissing: 'Completa la verificación de seguridad antes de enviar el formulario.',
       turnstileExpired: 'La verificación de seguridad caducó o ya se usó. Vuelve a completarla e inténtalo de nuevo.',
       turnstileInvalid: 'No pudimos validar la verificación de seguridad. Inténtalo de nuevo.',
-      turnstileUnavailable: 'No pudimos comprobar la verificación de seguridad en este momento. Inténtalo de nuevo en unos segundos o escríbenos a info@weavewp.com.',
+      turnstileUnavailable: 'No pudimos comprobar la verificación de seguridad en este momento. Inténtalo de nuevo en unos segundos o escríbenos a info@getweaves.com.',
     };
     if (d.nombre.length < 2) return sendResult(req, res, 400, false, errors.name);
     if (d.empresa.length < 2) return sendResult(req, res, 400, false, errors.company);
@@ -855,7 +855,7 @@ function createApp(options = {}) {
           console.warn(`[api] IP bloqueada por lista negra: ${ip} ${pathname}`);
           return pathname === '/api/diagnostico'
             ? sendJson(res, 403, { ok: false, error: 'Acceso no permitido.' })
-            : sendResult(req, res, 403, false, 'No pudimos procesar el envío. Escríbenos a info@weavewp.com.');
+            : sendResult(req, res, 403, false, 'No pudimos procesar el envío. Escríbenos a info@getweaves.com.');
         }
         if (rateLimited(clientIp(req))) {
           const msg = 'Demasiados envíos. Inténtalo de nuevo en unos minutos.';
