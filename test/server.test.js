@@ -101,6 +101,12 @@ describe('servidor', () => {
     }
   });
 
+  test('estáticos: el mp4 del reel se sirve como video/mp4', async () => {
+    const r = await request(ctx.port, { path: '/assets/social/2026-12/reel-el-dato-duplicado.mp4' });
+    assert.equal(r.status, 200);
+    assert.match(r.headers['content-type'], /^video\/mp4/);
+  });
+
   test('bloquea ficheros sensibles y path traversal', async () => {
     for (const p of ['/server.js', '/package.json', '/package-lock.json', '/../etc/passwd', '/%2e%2e/etc/passwd',
       '/..%2f..%2fetc/passwd', '/.gitignore', '/.env.example', '/node_modules/nodemailer/package.json',

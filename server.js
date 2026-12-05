@@ -35,6 +35,7 @@ const MIME = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.svg': 'image/svg+xml',
+  '.mp4': 'video/mp4',
   '.woff2': 'font/woff2',
   '.ico': 'image/x-icon',
 };
