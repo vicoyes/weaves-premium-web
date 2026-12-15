@@ -8,6 +8,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { htmlToMarkdown } = require('./lib/html-to-md.js');
 
 const ROOT = __dirname;
 const MAX_BODY = 200 * 1024;
@@ -30,6 +31,7 @@ const MIME = {
   '.json': 'application/json; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
+  '.md': 'text/markdown; charset=utf-8',
   '.webp': 'image/webp',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
@@ -41,6 +43,7 @@ const MIME = {
 };
 
 const BLOCKED_NAMES = new Set(['server.js', 'package.json', 'package-lock.json', 'node_modules', 'test', 'tests']);
+const HTML_LINK_HEADER = '</llms.txt>; rel="describedby"; type="text/markdown", </sitemap.xml>; rel="sitemap"; type="application/xml"';
 
 const EMAIL_RE = /^[^\s@,;<>"']+@[^\s@,;<>"']+\.[a-z]{2,}$/i;
 
@@ -117,6 +120,35 @@ function blockedIps(env) {
 
 function wantsJson(req) {
   return String(req.headers.accept || '').includes('application/json');
+}
+
+function wantsMarkdown(acceptHeader) {
+  if (typeof acceptHeader !== 'string' || !acceptHeader.trim()) return false;
+  let qMd = 0;
+  let qHtml = 0;
+  let qAny = 0;
+  for (const entry of acceptHeader.split(',')) {
+    const parts = entry.split(';').map((p) => p.trim()).filter(Boolean);
+    if (parts.length === 0) continue;
+    const media = parts[0].toLowerCase();
+    let q = 1;
+    let invalid = false;
+    for (let i = 1; i < parts.length; i += 1) {
+      const m = /^q\s*=\s*(.+)$/i.exec(parts[i]);
+      if (m) {
+        const rawQ = m[1].trim();
+        const val = rawQ === '' ? NaN : Number(rawQ);
+        if (!Number.isFinite(val) || val < 0 || val > 1) invalid = true;
+        else q = val;
+        break;
+      }
+    }
+    if (invalid) continue;
+    if (media === 'text/markdown') qMd = Math.max(qMd, q);
+    else if (media === 'text/html') qHtml = Math.max(qHtml, q);
+    else if (media === '*/*') qAny = Math.max(qAny, q);
+  }
+  return qMd > 0 && qMd >= qHtml && qMd >= qAny;
 }
 
 function sendJson(res, status, body) {
@@ -796,9 +828,11 @@ function createApp(options = {}) {
     if (decoded.includes('\0') || decoded.includes('\\')) { res.writeHead(403); return res.end('Forbidden'); }
 
     const segments = decoded.split('/').filter(Boolean);
-    for (const seg of segments) {
+    for (let i = 0; i < segments.length; i += 1) {
+      const seg = segments[i];
       const lower = seg.toLowerCase();
-      if (seg === '..' || seg.startsWith('.') || BLOCKED_NAMES.has(lower) || lower.startsWith('test')) {
+      const isDotBlocked = seg.startsWith('.') && !(i === 0 && seg === '.well-known');
+      if (seg === '..' || isDotBlocked || BLOCKED_NAMES.has(lower) || lower.startsWith('test')) {
         res.writeHead(403); return res.end('Forbidden');
       }
     }
@@ -820,12 +854,31 @@ function createApp(options = {}) {
     const type = MIME[path.extname(file).toLowerCase()];
     if (!type) { res.writeHead(404); return res.end('Not found'); }
 
+    const isHtml = type.startsWith('text/html');
+    if (isHtml && (req.method === 'GET' || req.method === 'HEAD') && wantsMarkdown(req.headers.accept)) {
+      const md = htmlToMarkdown(fs.readFileSync(file, 'utf8'));
+      res.writeHead(200, {
+        'Content-Type': 'text/markdown; charset=utf-8',
+        'Content-Length': Buffer.byteLength(md, 'utf8'),
+        'X-Markdown-Tokens': String(Math.ceil(md.length / 4)),
+        'Vary': 'Accept',
+        'X-Content-Type-Options': 'nosniff',
+        'Cache-Control': 'no-cache',
+      });
+      if (req.method === 'HEAD') return res.end();
+      return res.end(md);
+    }
+
     const headers = {
       'Content-Type': type,
       'Content-Length': stat.size,
       'X-Content-Type-Options': 'nosniff',
-      'Cache-Control': type.startsWith('text/html') ? 'no-cache' : 'public, max-age=3600',
+      'Cache-Control': isHtml ? 'no-cache' : 'public, max-age=3600',
     };
+    if (isHtml) {
+      headers.Vary = 'Accept';
+      headers.Link = HTML_LINK_HEADER;
+    }
     res.writeHead(200, headers);
     if (req.method === 'HEAD') return res.end();
     fs.createReadStream(file).on('error', () => res.destroy()).pipe(res);

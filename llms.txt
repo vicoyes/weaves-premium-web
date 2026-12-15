@@ -1,0 +1,61 @@
+# Weaves
+
+> Weaves convierte tareas manuales de atención al cliente, seguimiento comercial y administración en procesos conectados, medibles y supervisados con IA.
+
+Weaves (https://getweaves.com/) implanta operaciones gestionadas con IA sobre los sistemas que la empresa ya utiliza: atención al cliente, seguimiento comercial, administración e integraciones.
+
+## Servicios
+
+- [Servicios](https://getweaves.com/servicios/): atención al cliente, seguimiento comercial, administración e integraciones; qué gestionamos y cómo se implanta.
+- [Diagnóstico gratuito](https://getweaves.com/pages/diagnostico-gratuito.html): revisamos volumen, fricción, sistemas y excepciones de un proceso del equipo.
+- [Planes e inversión](https://getweaves.com/pages/planes-precios.html): qué incluye cada fase y cómo se calcula la inversión mensual.
+- [Quiénes somos](https://getweaves.com/pages/quienes-somos.html): cómo trabajamos.
+- [Contacto](https://getweaves.com/pages/contacto.html): cuéntanos qué proceso frena a tu equipo.
+
+## Sectores
+
+- [Sectores](https://getweaves.com/sectores/): automatización por tipo de negocio.
+- [Tiendas online](https://getweaves.com/sectores/ecommerce.html)
+- [Academias y formación](https://getweaves.com/sectores/educacion.html)
+- [Restaurantes y turismo](https://getweaves.com/sectores/restauracion-turismo.html)
+- [Clínicas y salud](https://getweaves.com/sectores/salud.html)
+- [Despachos y consultoras](https://getweaves.com/sectores/servicios-profesionales.html)
+- [Startups digitales](https://getweaves.com/sectores/startups.html)
+
+## Casos de éxito
+
+- [Casos de éxito](https://getweaves.com/pages/casos-exito.html): proyectos entregados y su estado real.
+- [Ananta](https://getweaves.com/pages/caso-ananta.html): Chatwoot propio y notificaciones.
+- [Chusa Fernández](https://getweaves.com/pages/caso-chusa.html): web nueva y venta directa.
+- [Divine Light](https://getweaves.com/pages/caso-divine-light.html): marca, web bilingüe y plataforma.
+- [Empieza de Cero](https://getweaves.com/pages/caso-empieza-de-cero.html): captación, contratos y recobro.
+- [iSwift Solutions](https://getweaves.com/pages/caso-iswift.html): blog integrado en WordPress.
+- [Spazio Bodywork](https://getweaves.com/pages/caso-spazio-bodywork.html): reservas propias para formación.
+- [Stellamia](https://getweaves.com/pages/caso-stellamia.html): libro impreso por pedido, sin maquetar.
+
+## Blog
+
+- [Blog](https://getweaves.com/pages/blog.html)
+- [Cómo elegir tu primer proceso para automatizar](https://getweaves.com/pages/blog/elegir-primer-proceso-automatizar.html)
+- [Cuándo usar reglas fijas y cuándo IA en un proceso](https://getweaves.com/pages/blog/reglas-fijas-o-ia-en-procesos.html)
+- [WhatsApp y atención humana: qué automatizar](https://getweaves.com/pages/blog/whatsapp-atencion-humana.html)
+
+## Herramienta
+
+- [Agent Ready Checker](https://getweaves.com/agent-ready/): análisis gratuito de si una web está preparada para agentes de IA (en español e inglés: https://getweaves.com/agent-ready/en/).
+
+## English
+
+- [Home](https://getweaves.com/en/index.html)
+- [Services](https://getweaves.com/en/services/index.html)
+- [Industries](https://getweaves.com/en/industries/index.html)
+- [Case studies](https://getweaves.com/en/cases/index.html)
+- [About](https://getweaves.com/en/about.html)
+- [Blog](https://getweaves.com/en/blog/index.html)
+- [Contact](https://getweaves.com/en/contact.html)
+
+## Legal
+
+- [Aviso legal](https://getweaves.com/legal/aviso-legal.html)
+- [Política de privacidad](https://getweaves.com/legal/politica-privacidad.html)
+- [Política de cookies](https://getweaves.com/legal/politica-cookies.html)
