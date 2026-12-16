@@ -1,5 +1,6 @@
 /* Animación del hero de Weaves Security: servidor isométrico, radar y amenazas.
-   Versión ligera: sin el enjambre de partículas/hilos (era el coste principal por fotograma).
+   Versión ligera: sin enjambre de partículas. Órbitas = 3 cintas de 5 hilos con
+   alpha por profundidad, halo frontal y paquetes de datos que las recorren.
    Requiere GSAP 3 (/js/gsap.min.js). Respeta prefers-reduced-motion. */
 (function () {
   'use strict';
@@ -9,14 +10,12 @@
   const TAU = Math.PI * 2;
   let W = 0, H = 0, CX = 0, CY = 0, R = 0;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
   const S = {
     build: 0, scale: 1,
     scan: 0, bob: 0, rotY: 0, phase: 0,
     tiltX: 0, tiltY: 0,
     flash: 0, alert: 0
   };
-
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = cvs.clientWidth; H = cvs.clientHeight;
@@ -26,7 +25,6 @@
   }
   resize();
   window.addEventListener('resize', resize);
-
   // Halo suave reutilizable (para LEDs): sprite radial de 32 px
   function makeGlow(rgb) {
     const c = document.createElement('canvas'); c.width = c.height = 32;
@@ -38,7 +36,6 @@
     return c;
   }
   const GLOW = { teal: makeGlow('46,230,196'), red: makeGlow('255,77,109') };
-
   // Cono del barrido de radar: se genera una vez y se rota al dibujar
   const radar = document.createElement('canvas');
   radar.width = radar.height = 512;
@@ -53,23 +50,33 @@
     radarCtx.beginPath(); radarCtx.arc(256, 256, 256, 0, TAU); radarCtx.fill();
     radarReady = true;
   }
-
   // Servidor isométrico
   const UNITS = 4;
   const leds = Array.from({ length: UNITS * 5 }, () => ({ ph: Math.random() * TAU, sp: 2 + Math.random() * 6 }));
-
-  // Órbitas: 9 filamentos finos trazados como líneas (antes eran 66 hebras de miles de partículas)
-  const ORBITS = 9, OPT = 80;
-  const orbits = Array.from({ length: ORBITS }, (_, i) => ({
-    inc: 1.05 + Math.random() * .35,
-    node: (i % 3) * TAU / 3 + (Math.random() - .5) * .25,
-    a: .05 + Math.random() * .11,
-    ph: Math.random() * TAU,
-    alpha: .18 + Math.random() * .14,
-    teal: i % 4 !== 0
-  }));
+  // Órbitas tejidas: 3 cintas (una por plano) de varios hilos finos casi paralelos.
+  // Cada hilo se dibuja por tramos cortos con alpha según profundidad: sin cortes ni bordes duros.
+  const BANDS = 3, THREADS = 5, OPT = 140, SEG = 7; // SEG = puntos por tramo
+  const orbits = [];
+  for (let b = 0; b < BANDS; b++) {
+    const inc = 1.12 + (Math.random() - .5) * .1;
+    const node = b * TAU / 3;
+    const ph = Math.random() * TAU;
+    for (let k = 0; k < THREADS; k++) {
+      const off = (k - (THREADS - 1) / 2) / (THREADS - 1); // -0.5 .. 0.5
+      orbits.push({
+        inc: inc + off * .05,           // los hilos se separan y cruzan ligeramente: efecto tejido
+        node: node + off * .04,
+        rOff: off * .035,
+        a: .035 + Math.random() * .03,  // ondulación suave (antes llegaba a .16 y se veía torcido)
+        ph: ph + off * 1.6,
+        alpha: .22 + (1 - Math.abs(off) * 1.4) * .22, // el centro de la cinta brilla más
+        teal: k !== 0,
+        pulse: { sp: .05 + Math.random() * .04, ph: Math.random() } // paquete de datos que recorre el hilo
+      });
+    }
+  }
+  const ORBITS = orbits.length;
   const orbPts = new Float32Array(ORBITS * (OPT + 1) * 3);
-
   function drawServer(time) {
     const b = S.build; if (b <= 0) return;
     const w = R * .42, d = R * .30, uh = R * .15, h = uh * UNITS;
@@ -89,19 +96,16 @@
       ctx.lineWidth = 8; ctx.stroke();
       ctx.lineWidth = 1.2; ctx.strokeStyle = stroke; ctx.stroke();
     };
-
     ctx.save();
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = Math.min(1, b * 1.5);
     ctx.lineWidth = 1.2;
     ctx.lineJoin = 'round';
     const edge = 'rgba(46,230,196,' + (.75 + S.flash * .25) + ')';
-
     // caras: frontal, lateral y superior
     poly([T(0, 1), T(1, 1), P(1, 1, h), P(0, 1, h)], '#0a1f2b', edge);
     poly([T(1, 1), T(1, 0), P(1, 0, h), P(1, 1, h)], '#071822', edge);
     poly([T(0, 0), T(1, 0), T(1, 1), T(0, 1)], '#0e2a38', edge);
-
     // separadores de unidades + LEDs + bahías
     for (let u = 1; u <= UNITS; u++) {
       const y = h - uh * u;
@@ -136,7 +140,6 @@
     }
     ctx.restore();
   }
-
   // Amenazas: cometas rojos que llegan desde fuera, impactan en el anillo y se disuelven
   const threats = [], ripples = [], sparks = [];
   function spawnThreat() {
@@ -163,16 +166,13 @@
     gsap.fromTo(S, { flash: 1 }, { flash: 0, duration: 1.1, ease: 'power2.out', overwrite: 'auto' });
     gsap.fromTo(S, { alert: 1 }, { alert: 0, duration: .6, ease: 'power1.out' });
   }
-
   // Render
   function render(time) {
     if (!W || !H) return;
     R = Math.min(W, H) * .34 * S.scale;
     CX = W * .5 + S.tiltY * R * .12; CY = H * .5 + S.tiltX * R * .12;
-
     ctx.globalCompositeOperation = 'source-over';
     ctx.clearRect(0, 0, W, H);
-
     // Barrido de radar (cono cacheado) + anillos
     if (radarReady) {
       const size = R * 3;
@@ -185,7 +185,6 @@
     ctx.beginPath(); ctx.arc(CX, CY, R * 1.08, 0, TAU); ctx.stroke();
     ctx.setLineDash([2, 8]); ctx.strokeStyle = 'rgba(46,230,196,.12)';
     ctx.beginPath(); ctx.arc(CX, CY, R * 1.35, S.scan * .3, S.scan * .3 + TAU); ctx.stroke(); ctx.setLineDash([]);
-
     // Órbitas tejidas: proyección barata (9 polilíneas) y dos capas, detrás y delante del servidor
     const ogx = .35 + S.tiltX, ogy = S.rotY + S.tiltY;
     const ocgx = Math.cos(ogx), osgx = Math.sin(ogx), ocgy = Math.cos(ogy), osgy = Math.sin(ogy);
@@ -195,8 +194,8 @@
       const ci = Math.cos(o.inc), sn = Math.sin(o.inc), cn = Math.cos(o.node), snn = Math.sin(o.node);
       for (let j = 0; j <= OPT; j++) {
         const t = j / OPT * TAU;
-        const r = 1.08 + o.a * Math.sin(4 * t + o.ph + S.phase);
-        const x = r * Math.cos(t), y = o.a * .6 * Math.sin(3 * t + o.ph), z = r * Math.sin(t);
+        const r = 1.08 + o.rOff + o.a * Math.sin(3 * t + o.ph + S.phase);
+        const x = r * Math.cos(t), y = o.a * .8 * Math.sin(2 * t + o.ph - S.phase), z = r * Math.sin(t);
         const y1 = y * ci - z * sn, z1 = y * sn + z * ci;
         const x2 = x * cn + z1 * snn, z2 = -x * snn + z1 * cn;
         const x3 = x2 * ocgy + z2 * osgy, z3 = -x2 * osgy + z2 * ocgy;
@@ -205,29 +204,51 @@
         orbPts[oi++] = CX + x3 * f * R; orbPts[oi++] = CY + y4 * f * R; orbPts[oi++] = z4;
       }
     }
+    const pulseT = (typeof time === 'number' ? time : 0);
     const drawOrbits = back => {
       ctx.globalCompositeOperation = 'lighter';
-      ctx.lineWidth = 1;
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       for (let k = 0; k < ORBITS; k++) {
         const o = orbits[k];
-        ctx.strokeStyle = o.teal ? 'rgba(46,230,196,' + o.alpha + ')' : 'rgba(223,243,247,' + (o.alpha * .8) + ')';
-        ctx.beginPath();
-        let started = false;
+        const rgb = o.teal ? '46,230,196' : '223,243,247';
         const base = k * (OPT + 1) * 3;
-        for (let j = 0; j <= OPT; j++) {
-          const p0 = base + j * 3, z = orbPts[p0 + 2];
-          if ((z > 0) !== back) { started = false; continue; }
-          if (!started) { ctx.moveTo(orbPts[p0], orbPts[p0 + 1]); started = true; }
-          else ctx.lineTo(orbPts[p0], orbPts[p0 + 1]);
+        // Tramos cortos que comparten extremos: el hilo es continuo aunque cruce detrás/delante
+        for (let j = 0; j < OPT; j += SEG) {
+          const end = Math.min(j + SEG, OPT);
+          const zm = orbPts[base + ((j + end) >> 1) * 3 + 2];
+          if ((zm > 0) !== back) continue;
+          // profundidad: lo de atrás se funde, lo de delante brilla
+          const depth = Math.max(0, Math.min(1, .5 - zm * .55));
+          const a = o.alpha * (.25 + depth * .9) * (1 + S.flash * .5);
+          ctx.beginPath();
+          ctx.moveTo(orbPts[base + j * 3], orbPts[base + j * 3 + 1]);
+          for (let i = j + 1; i <= end; i++) ctx.lineTo(orbPts[base + i * 3], orbPts[base + i * 3 + 1]);
+          if (!back && o.teal) {               // halo solo en la parte frontal
+            ctx.strokeStyle = 'rgba(' + rgb + ',' + (a * .18) + ')';
+            ctx.lineWidth = 4; ctx.stroke();
+          }
+          ctx.strokeStyle = 'rgba(' + rgb + ',' + a + ')';
+          ctx.lineWidth = .6 + depth * .6;
+          ctx.stroke();
         }
-        ctx.stroke();
+        // Paquete de datos que viaja por el hilo
+        if (o.teal) {
+          const u = ((pulseT * o.pulse.sp + o.pulse.ph) % 1 + 1) % 1;
+          const i = Math.floor(u * OPT), p0 = base + i * 3, z = orbPts[p0 + 2];
+          if ((z > 0) === back) {
+            const depth = Math.max(0, Math.min(1, .5 - z * .55));
+            ctx.globalAlpha = .35 + depth * .55;
+            const s = 6 + depth * 6;
+            ctx.drawImage(GLOW.teal, orbPts[p0] - s / 2, orbPts[p0 + 1] - s / 2, s, s);
+            ctx.globalAlpha = 1;
+          }
+        }
       }
       ctx.globalCompositeOperation = 'source-over';
     };
     drawOrbits(true);
     drawServer(time);
     drawOrbits(false);
-
     // Amenazas
     ctx.globalCompositeOperation = 'lighter';
     for (const th of threats) {
@@ -251,18 +272,15 @@
     }
     ctx.globalAlpha = 1;
   }
-
   if (reduce) {
     S.build = 1;
     resize(); render(3240);
     window.addEventListener('resize', () => { render(3240); });
     return;
   }
-
   gsap.timeline()
     .to(S, { build: 1, duration: 1.4, ease: 'power3.out' })
     .add(() => { spawnThreat(); }, 2.4);
-
   gsap.to(S, { scan: TAU, duration: 6, repeat: -1, ease: 'none' });
   gsap.to(S, { rotY: TAU, duration: 36, repeat: -1, ease: 'none' });
   gsap.to(S, { phase: TAU, duration: 12, repeat: -1, ease: 'none' });
@@ -273,7 +291,6 @@
     qy((e.clientX / window.innerWidth - .5) * .6);
     qx((e.clientY / window.innerHeight - .5) * .4);
   });
-
   // GSAP sigue avanzando fuera de pantalla; solo se suspende el dibujo
   let visible = true, drawing = false;
   function syncDrawing() {
