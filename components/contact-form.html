@@ -14,30 +14,32 @@
     </div>
 
     <form class="contact-form" id="contacto-form"
-          action="/api/contacto" method="post" novalidate>
+          action="/api/contacto" method="post" novalidate
+          toolname="solicitar_diagnostico"
+          tooldescription="Envía a Weaves la solicitud de un diagnóstico gratuito de un proceso del equipo (nombre, empresa, correo, proceso y detalle).">
       <div class="cf-grid">
         <div class="cf-field">
           <label for="cf-nombre">Nombre y apellidos <span class="cf-req" aria-hidden="true">*</span></label>
-          <input id="cf-nombre" name="nombre" type="text" autocomplete="name" maxlength="80" required aria-describedby="cf-nombre-err">
+          <input id="cf-nombre" name="nombre" type="text" autocomplete="name" maxlength="80" required aria-describedby="cf-nombre-err" toolparamdescription="Nombre y apellidos de la persona de contacto">
           <p class="cf-error" id="cf-nombre-err" hidden>Escribe tu nombre.</p>
         </div>
         <div class="cf-field">
           <label for="cf-empresa">Empresa <span class="cf-req" aria-hidden="true">*</span></label>
-          <input id="cf-empresa" name="empresa" type="text" autocomplete="organization" maxlength="80" required aria-describedby="cf-empresa-err">
+          <input id="cf-empresa" name="empresa" type="text" autocomplete="organization" maxlength="80" required aria-describedby="cf-empresa-err" toolparamdescription="Nombre de la empresa u organización">
           <p class="cf-error" id="cf-empresa-err" hidden>Escribe el nombre de tu empresa.</p>
         </div>
         <div class="cf-field">
           <label for="cf-email">Correo corporativo <span class="cf-req" aria-hidden="true">*</span></label>
-          <input id="cf-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" required aria-describedby="cf-email-err">
+          <input id="cf-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" required aria-describedby="cf-email-err" toolparamdescription="Correo electrónico corporativo para responder la solicitud">
           <p class="cf-error" id="cf-email-err" hidden>Escribe un correo válido.</p>
         </div>
         <div class="cf-field">
           <label for="cf-telefono">Teléfono o WhatsApp <span class="cf-opt">(opcional)</span></label>
-          <input id="cf-telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" maxlength="30">
+          <input id="cf-telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" maxlength="30" toolparamdescription="Teléfono o WhatsApp opcional de contacto">
         </div>
         <div class="cf-field">
           <label for="cf-proceso">Proceso que más te frena <span class="cf-req" aria-hidden="true">*</span></label>
-          <select id="cf-proceso" name="proceso" required aria-describedby="cf-proceso-err">
+          <select id="cf-proceso" name="proceso" required aria-describedby="cf-proceso-err" toolparamdescription="Proceso operativo principal que frena al equipo">
             <option value="">Selecciona una opción</option>
             <option>Atención al cliente y WhatsApp</option>
             <option>Administración, facturas y documentos</option>
@@ -48,7 +50,7 @@
         </div>
         <div class="cf-field">
           <label for="cf-equipo">Tamaño del equipo <span class="cf-opt">(opcional)</span></label>
-          <select id="cf-equipo" name="equipo">
+          <select id="cf-equipo" name="equipo" toolparamdescription="Tamaño aproximado del equipo (opcional)">
             <option value="">Selecciona una opción</option>
             <option>1 a 10 personas</option>
             <option>11 a 50 personas</option>
@@ -58,7 +60,7 @@
         </div>
         <div class="cf-field cf-full">
           <label for="cf-mensaje">¿Qué pasa hoy? <span class="cf-opt">(opcional)</span></label>
-          <textarea id="cf-mensaje" name="mensaje" rows="3" maxlength="600" placeholder="Ej.: recibimos 800 mensajes al mes por WhatsApp y tres personas los contestan a mano."></textarea>
+          <textarea id="cf-mensaje" name="mensaje" rows="3" maxlength="600" placeholder="Ej.: recibimos 800 mensajes al mes por WhatsApp y tres personas los contestan a mano." toolparamdescription="Descripción breve de la situación actual y volumen del proceso (opcional)"></textarea>
         </div>
       </div>
 

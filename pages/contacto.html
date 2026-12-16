@@ -173,46 +173,48 @@
     
     <!-- THE FORM COLUMN -->
     <div class="feature-form-container reveal reveal-delay-1" style="background: transparent; box-shadow: none; padding: 0;">
-      <form class="contact-form" id="contactForm" action="/api/contacto" method="post" novalidate>
+      <form class="contact-form" id="contactForm" action="/api/contacto" method="post" novalidate
+            toolname="solicitar_diagnostico"
+            tooldescription="Envía a Weaves la solicitud de un diagnóstico gratuito de un proceso del equipo (nombre, empresa, correo, proceso y detalle).">
         <h3 style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; color: var(--indigo); margin-bottom: 8px;">Solicitud de Auditoría</h3>
         <p style="color: var(--muted); font-size: 14px; margin-bottom: 16px;">Respuesta rápida y tajante, garantizada en 24-48 horas.</p>
 
         <div style="display: flex; gap: 16px; flex-wrap: wrap;">
            <div class="form-group" style="flex: 1; min-width: 200px;">
               <label for="name">Nombre y apellidos *</label>
-              <input type="text" id="name" name="name" required>
+              <input type="text" id="name" name="name" required toolparamdescription="Nombre y apellidos de la persona de contacto">
            </div>
            <div class="form-group" style="flex: 1; min-width: 200px;">
               <label for="company">Nombre empresa *</label>
-              <input type="text" id="company" name="company" required>
+              <input type="text" id="company" name="company" required toolparamdescription="Nombre de la empresa u organización">
            </div>
         </div>
 
         <div class="form-group">
             <label for="email">Correo electrónico *</label>
-            <input type="email" id="email" name="email" required>
+            <input type="email" id="email" name="email" required toolparamdescription="Correo electrónico para responder la solicitud">
         </div>
 
         <div style="display: flex; gap: 16px; flex-wrap: wrap;">
             <div class="form-group" style="flex: 1; min-width: 200px;">
                 <label for="phone">Teléfono (opcional)</label>
-                <input type="tel" id="phone" name="phone" placeholder="+34 600 000 000">
+                <input type="tel" id="phone" name="phone" placeholder="+34 600 000 000" toolparamdescription="Teléfono opcional de contacto">
             </div>
             <div class="form-group" style="flex: 1; min-width: 200px;">
                 <label for="sector">Sector de la empresa *</label>
-                <input type="text" id="sector" name="sector" placeholder="Consultoría, Inmobiliaria..." required>
+                <input type="text" id="sector" name="sector" placeholder="Consultoría, Inmobiliaria..." required toolparamdescription="Sector o proceso principal de la empresa">
             </div>
         </div>
 
         <div class="form-group">
             <label for="message">Visión Actual (*)</label>
-            <textarea id="message" name="message" rows="4" placeholder="Describe brevemente tus procesos, bloqueos actuales de tiempo y áreas que buscarías automatizar o conectar..." required></textarea>
+            <textarea id="message" name="message" rows="4" placeholder="Describe brevemente tus procesos, bloqueos actuales de tiempo y áreas que buscarías automatizar o conectar..." required toolparamdescription="Descripción breve de procesos actuales, bloqueos y áreas a automatizar"></textarea>
         </div>
 
         <div style="display: flex; gap: 16px; flex-wrap: wrap;">
             <div class="form-group" style="flex: 1; min-width: 200px;">
                 <label for="team-size">Tamaño de equipo</label>
-                <select id="team-size" name="team-size">
+                <select id="team-size" name="team-size" toolparamdescription="Tamaño aproximado del equipo (opcional)">
                     <option value="">(Opcional) Selecciona peso</option>
                     <option value="0-5">0–5 personas</option>
                     <option value="6-15">6–15 personas</option>
@@ -223,7 +225,7 @@
             </div>
             <div class="form-group" style="flex: 1; min-width: 200px;">
                 <label for="contact-preference">Contacto Ideal</label>
-                <select id="contact-preference" name="contact-preference">
+                <select id="contact-preference" name="contact-preference" toolparamdescription="Canal preferido para el contacto (videollamada, email o teléfono)">
                     <option value="videocall">Videollamada</option>
                     <option value="email">Email</option>
                     <option value="phone">Teléfono directo</option>
@@ -318,6 +320,7 @@
 <script src="../js/components-loader.js?v=20261125-1"></script>
 <script src="../js/main.js"></script>
 <script src="../js/forms.js?v=20261130-2"></script>
+<script defer src="/js/webmcp.js"></script>
 <script>
 // reveal animations
 const reveals = document.querySelectorAll('.reveal');

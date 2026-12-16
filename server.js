@@ -43,7 +43,9 @@ const MIME = {
 };
 
 const BLOCKED_NAMES = new Set(['server.js', 'package.json', 'package-lock.json', 'node_modules', 'test', 'tests']);
-const HTML_LINK_HEADER = '</llms.txt>; rel="describedby"; type="text/markdown", </sitemap.xml>; rel="sitemap"; type="application/xml"';
+const API_CATALOG_FILE = path.join(ROOT, '.well-known', 'api-catalog');
+const AI_CATALOG_FILE = path.join(ROOT, '.well-known', 'ai-catalog.json');
+const HTML_LINK_HEADER = '</.well-known/api-catalog>; rel="api-catalog", </llms.txt>; rel="describedby"; type="text/markdown", </sitemap.xml>; rel="sitemap"; type="application/xml"';
 
 const EMAIL_RE = /^[^\s@,;<>"']+@[^\s@,;<>"']+\.[a-z]{2,}$/i;
 
@@ -851,7 +853,9 @@ function createApp(options = {}) {
       if (real !== ROOT && !real.startsWith(ROOT + path.sep)) { res.writeHead(403); return res.end('Forbidden'); }
     } catch { res.writeHead(404); return res.end('Not found'); }
 
-    const type = MIME[path.extname(file).toLowerCase()];
+    const type = file === API_CATALOG_FILE
+      ? 'application/linkset+json'
+      : MIME[path.extname(file).toLowerCase()];
     if (!type) { res.writeHead(404); return res.end('Not found'); }
 
     const isHtml = type.startsWith('text/html');
@@ -878,6 +882,9 @@ function createApp(options = {}) {
     if (isHtml) {
       headers.Vary = 'Accept';
       headers.Link = HTML_LINK_HEADER;
+    }
+    if (file === AI_CATALOG_FILE) {
+      headers['Access-Control-Allow-Origin'] = '*';
     }
     res.writeHead(200, headers);
     if (req.method === 'HEAD') return res.end();

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "agent-ready-check",
+      "type": "skill-md",
+      "description": "Comprueba la preparación de un sitio web público para agentes de IA usando el Agent Ready Checker de Weaves.",
+      "url": "https://getweaves.com/.well-known/agent-skills/agent-ready-check/SKILL.md",
+      "digest": "sha256:e587f9a503e946fff6eed9805d6dac91b88eb5c5590d7a3ab61ec643c4ff7c97"
+    }
+  ]
+}

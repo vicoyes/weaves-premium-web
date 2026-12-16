@@ -1,0 +1,650 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Weaves Agent Ready Checker API",
+    "version": "1.0.0",
+    "summary": "API pública del escáner Agent Ready Checker de Weaves.",
+    "description": "Analiza URLs HTTPS públicas para evaluar su preparación para agentes de IA (descubrimiento, contenido, control de bots, API/MCP/skills y comercio). En producción se sirve bajo https://getweaves.com/agent-ready (el proxy elimina el prefijo /agent-ready antes de reenviar al servicio). Las peticiones POST exigen Content-Type: application/json, cuerpo <= 2048 bytes, cabecera Origin permitida si se envía y verificación Cloudflare Turnstile cuando REQUIRE_TURNSTILE=1."
+  },
+  "servers": [
+    {
+      "url": "https://getweaves.com/agent-ready",
+      "description": "Producción (proxy público)"
+    }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Estado de salud del servicio",
+        "description": "Comprobación ligera de disponibilidad. También admite HEAD.",
+        "responses": {
+          "200": {
+            "description": "Servicio operativo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/config": {
+      "get": {
+        "operationId": "getConfig",
+        "summary": "Configuración pública del cliente web",
+        "description": "Devuelve la sitekey pública de Cloudflare Turnstile (o null si Turnstile está desactivado) y el nombre de la página de documentación del bot.",
+        "responses": {
+          "200": {
+            "description": "Configuración pública.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scan": {
+      "post": {
+        "operationId": "createScan",
+        "summary": "Solicitar el análisis de una URL HTTPS pública",
+        "description": "Valida Origin, Content-Type: application/json (<= 2048 bytes), campo honeypot hp, terms_version, token de Cloudflare Turnstile (obligatorio con REQUIRE_TURNSTILE=1) y URL HTTPS pública en puerto 443. Si existe un resultado reciente en caché (TTL por defecto 3600 s; máximo 300 s si el sitio bloqueó al escáner) responde 200 con cached=true. Si no, encola un trabajo asíncrono (máximo 3 activos y 20 en cola por defecto) y responde 202 con scan_id. Límites por defecto: 5 escaneos/hora por IP, 3/hora por dominio canónico y 300/día globales UTC (los aciertos de caché solo cuentan contra el límite por IP).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OriginHeader"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScanRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resultado devuelto desde caché (sin iniciar un trabajo nuevo).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CachedScanResult"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Análisis aceptado y encolado o en ejecución.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanAcceptedResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Cuerpo JSON no válido, Content-Length no válido, honeypot relleno, terms_version ausente o no vigente, o URL rechazada (invalid_url, not_https_public).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Cabecera Origin no permitida (code: bad_request) o token de Turnstile ausente/inválido (code: turnstile_failed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "El cuerpo supera el máximo permitido de 2048 bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "La cabecera Content-Type no es application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Cuota superada (rate_limited_ip: 5/h por IP, rate_limited_domain: 3/h por dominio, daily_cap: 300/día global UTC).",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos estimados hasta poder reintentar.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Escáner temporalmente deshabilitado (code: disabled) o cola llena (code: queue_full, con Retry-After: 10).",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos recomendados antes de reintentar cuando la cola está llena (10).",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scan/{scan_id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ScanIdParam"
+        }
+      ],
+      "get": {
+        "operationId": "getScanStatus",
+        "summary": "Consultar progreso y resultado de un análisis",
+        "description": "Devuelve una instantánea (snapshot) del trabajo identificado por scan_id (secreto de 128 bits en base64url; no requiere misma IP). Cada consulta renueva el temporizador de abandono (60 s sin consultar abortan el trabajo). Los trabajos finalizados se purgan tras 900 s.",
+        "responses": {
+          "200": {
+            "description": "Instantánea actual del análisis.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanSnapshot"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Identificador con formato inválido, análisis inexistente o ya purgado (code: not_found).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "cancelScan",
+        "summary": "Cancelar un análisis en cola o en curso",
+        "description": "Marca el análisis como cancelado y reembolsa la cuota una sola vez si seguía en cola o en ejecución. Valida la cabecera Origin cuando está presente.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OriginHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Instantánea actualizada del análisis tras la cancelación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanSnapshot"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Cabecera Origin no permitida (code: bad_request).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Análisis no encontrado o ya purgado (code: not_found).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/lead": {
+      "post": {
+        "operationId": "createLead",
+        "summary": "Enviar solicitud de contacto asociada al análisis",
+        "description": "Registra una solicitud de contacto desde la interfaz del escáner tras validar Origin, Content-Type: application/json (<= 2048 bytes), honeypot hp, Cloudflare Turnstile (obligatorio con REQUIRE_TURNSTILE=1) y los campos obligatorios. Límites por defecto: 3 envíos/hora por IP y 2/día UTC por correo.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OriginHeader"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Solicitud registrada correctamente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "JSON inválido, honeypot relleno o error de validación de campos (code: bad_request).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Cabecera Origin no permitida (code: bad_request) o verificación Turnstile fallida (code: turnstile_failed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "El cuerpo supera el máximo permitido de 2048 bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "La cabecera Content-Type no es application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Límite de envíos superado (rate_limited_ip: 3/h por IP, daily_cap: 2/día por correo).",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos estimados hasta poder reintentar.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "OriginHeader": {
+        "name": "Origin",
+        "in": "header",
+        "required": false,
+        "description": "Si el cliente envía Origin, debe pertenecer a ALLOWED_ORIGINS o coincidir con la cabecera Host.",
+        "schema": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "ScanIdParam": {
+        "name": "scan_id",
+        "in": "path",
+        "required": true,
+        "description": "Identificador URL-safe del análisis devuelto por POST /api/scan.",
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,64}$"
+        }
+      }
+    },
+    "schemas": {
+      "HealthResponse": {
+        "type": "object",
+        "required": ["status"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok"
+          }
+        }
+      },
+      "ConfigResponse": {
+        "type": "object",
+        "required": ["turnstile_sitekey", "bot_page"],
+        "properties": {
+          "turnstile_sitekey": {
+            "type": ["string", "null"],
+            "description": "Sitekey pública de Cloudflare Turnstile si la verificación está activa; null en modo desarrollo."
+          },
+          "bot_page": {
+            "type": "string",
+            "const": "bot.html"
+          }
+        }
+      },
+      "ScanRequest": {
+        "type": "object",
+        "required": ["url", "terms_version"],
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048,
+            "description": "URL HTTPS pública en el puerto estándar 443, sin credenciales ni direcciones privadas o locales."
+          },
+          "terms_version": {
+            "type": "string",
+            "description": "Versión vigente de condiciones de uso aceptada por el solicitante (por defecto 2026-12-11)."
+          },
+          "turnstile_token": {
+            "type": "string",
+            "description": "Token de Cloudflare Turnstile. Obligatorio en producción cuando REQUIRE_TURNSTILE=1."
+          },
+          "hp": {
+            "type": "string",
+            "const": "",
+            "description": "Campo honeypot anti-bot; si se incluye debe enviarse vacío."
+          }
+        }
+      },
+      "ScanAcceptedResponse": {
+        "type": "object",
+        "required": ["scan_id", "status", "position"],
+        "properties": {
+          "scan_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{16,64}$"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["queued", "running"]
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Posición 1-based en la cola de espera, o 0 si el análisis ya está ejecutándose."
+          }
+        }
+      },
+      "CheckSummary": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "category": { "type": "string" },
+          "status": { "type": "string" },
+          "scored": { "type": "boolean" },
+          "title": { "type": "string" }
+        }
+      },
+      "CategoryScore": {
+        "type": "object",
+        "required": ["id", "name", "score", "passed", "total"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "score": { "type": ["integer", "null"] },
+          "passed": { "type": "integer", "minimum": 0 },
+          "total": { "type": "integer", "minimum": 0 }
+        }
+      },
+      "ScanResult": {
+        "type": "object",
+        "required": [
+          "url",
+          "scanned_at",
+          "duration_s",
+          "method",
+          "level",
+          "level_label",
+          "score",
+          "categories",
+          "checks",
+          "fixes_count",
+          "extras",
+          "blocked",
+          "partial",
+          "partial_reason",
+          "partial_message",
+          "home_response_s"
+        ],
+        "properties": {
+          "url": { "type": "string", "format": "uri" },
+          "scanned_at": { "type": "string", "format": "date-time" },
+          "duration_s": { "type": "number" },
+          "method": { "type": "string", "examples": ["weaves-v1"] },
+          "level": { "type": ["integer", "null"], "minimum": 0, "maximum": 5 },
+          "level_label": { "type": ["string", "null"] },
+          "score": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+          "categories": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CategoryScore" }
+          },
+          "checks": {
+            "type": "array",
+            "items": { "type": "object" }
+          },
+          "fixes_count": { "type": "integer", "minimum": 0 },
+          "extras": {
+            "type": "object",
+            "properties": {
+              "dotfileBlock": { "type": ["string", "null"] },
+              "ssrChars": { "type": ["integer", "null"] },
+              "jsonLd": { "type": ["string", "null"] },
+              "llmsTxt": { "type": ["string", "null"] }
+            }
+          },
+          "blocked": {
+            "type": ["object", "null"]
+          },
+          "partial": { "type": "boolean" },
+          "partial_reason": {
+            "type": ["string", "null"],
+            "enum": ["cancelled", "slow_site", "blocked", null]
+          },
+          "partial_message": { "type": ["string", "null"] },
+          "home_response_s": { "type": ["number", "null"] },
+          "requested_url": { "type": "string", "format": "uri" },
+          "redirected_from": { "type": "string", "format": "uri" },
+          "redirect_notice": { "type": "string", "format": "uri" }
+        }
+      },
+      "CachedScanResult": {
+        "allOf": [
+          { "$ref": "#/components/schemas/ScanResult" },
+          {
+            "type": "object",
+            "required": ["cached", "cached_at"],
+            "properties": {
+              "cached": { "type": "boolean", "const": true },
+              "cached_at": { "type": "string", "format": "date-time" }
+            }
+          }
+        ]
+      },
+      "JobError": {
+        "type": "object",
+        "required": ["code", "message"],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Código de causa (p. ej. cancelled, abandoned, slow_site, dns_unresolved, invalid_url, not_https_public, disabled, internal_error)."
+          },
+          "message": { "type": "string" }
+        }
+      },
+      "ScanSnapshot": {
+        "type": "object",
+        "required": ["status", "position", "progress", "checks_done"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["queued", "running", "done", "failed", "cancelled"]
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "progress": {
+            "type": "object",
+            "required": ["done", "total"],
+            "properties": {
+              "done": { "type": "integer", "minimum": 0 },
+              "total": { "type": "integer", "minimum": 0 }
+            }
+          },
+          "checks_done": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CheckSummary" }
+          },
+          "result": {
+            "$ref": "#/components/schemas/ScanResult"
+          },
+          "error": {
+            "$ref": "#/components/schemas/JobError"
+          }
+        }
+      },
+      "LeadRequest": {
+        "type": "object",
+        "required": ["name", "email", "source", "consent"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80,
+            "description": "Nombre de contacto (caracteres imprimibles, sin saltos de línea ni < >)."
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          },
+          "source": {
+            "type": "string",
+            "enum": ["popup", "final_block", "improve_button"]
+          },
+          "consent": {
+            "type": "boolean",
+            "const": true,
+            "description": "Consentimiento expreso obligatorio."
+          },
+          "url": {
+            "type": ["string", "null"],
+            "maxLength": 2048
+          },
+          "level": {
+            "type": ["integer", "null"],
+            "minimum": 0,
+            "maximum": 5
+          },
+          "terms_version": {
+            "type": ["string", "null"],
+            "maxLength": 40
+          },
+          "turnstile_token": {
+            "type": "string",
+            "description": "Token de Cloudflare Turnstile. Obligatorio en producción cuando REQUIRE_TURNSTILE=1."
+          },
+          "hp": {
+            "type": "string",
+            "const": "",
+            "description": "Campo honeypot anti-bot; si se incluye debe enviarse vacío."
+          }
+        }
+      },
+      "LeadResponse": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "code"],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Mensaje legible en español."
+          },
+          "code": {
+            "type": "string",
+            "description": "Código de error (bad_request, turnstile_failed, invalid_url, not_https_public, rate_limited_ip, rate_limited_domain, daily_cap, queue_full, disabled, not_found)."
+          }
+        }
+      }
+    }
+  }
+}

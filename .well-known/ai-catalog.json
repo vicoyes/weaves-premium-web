@@ -1,0 +1,53 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "Weaves",
+    "identifier": "did:web:getweaves.com"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:getweaves.com:doc:llms-txt",
+      "displayName": "Weaves Site Summary (llms.txt)",
+      "type": "text/markdown",
+      "url": "https://getweaves.com/llms.txt",
+      "representativeQueries": [
+        "what services does Weaves offer",
+        "resumen de servicios y casos de estudio de Weaves",
+        "how to contact Weaves for AI automation"
+      ]
+    },
+    {
+      "identifier": "urn:air:getweaves.com:tool:agent-ready-checker",
+      "displayName": "Weaves Agent Ready Checker",
+      "type": "text/html",
+      "url": "https://getweaves.com/agent-ready/",
+      "representativeQueries": [
+        "check if a website is agent ready",
+        "comprobar preparación de una web para agentes de IA",
+        "run an agent readiness audit on a public HTTPS URL"
+      ]
+    },
+    {
+      "identifier": "urn:air:getweaves.com:catalog:api-catalog",
+      "displayName": "Weaves API Catalog (RFC 9727)",
+      "type": "application/linkset+json",
+      "url": "https://getweaves.com/.well-known/api-catalog",
+      "representativeQueries": [
+        "discover OpenAPI specification for Agent Ready Checker",
+        "get health and documentation endpoints for Weaves API",
+        "catálogo de APIs públicas de getweaves.com"
+      ]
+    },
+    {
+      "identifier": "urn:air:getweaves.com:skill:agent-ready-check",
+      "displayName": "Agent Ready Check Skill",
+      "type": "text/markdown",
+      "url": "https://getweaves.com/.well-known/agent-skills/agent-ready-check/SKILL.md",
+      "representativeQueries": [
+        "instructions to use Weaves Agent Ready Checker",
+        "what checks and levels 0 to 5 does Agent Ready Checker measure",
+        "skill para evaluar si una web es legible por agentes"
+      ]
+    }
+  ]
+}

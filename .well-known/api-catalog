@@ -1,0 +1,25 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://getweaves.com/agent-ready/",
+      "service-desc": [
+        {
+          "href": "https://getweaves.com/api-catalog/agent-ready.openapi.json",
+          "type": "application/openapi+json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://getweaves.com/api-catalog/agent-ready.md",
+          "type": "text/markdown"
+        }
+      ],
+      "status": [
+        {
+          "href": "https://getweaves.com/agent-ready/api/health",
+          "type": "application/json"
+        }
+      ]
+    }
+  ]
+}
