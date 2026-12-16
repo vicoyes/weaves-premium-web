@@ -9,6 +9,7 @@ Weaves (https://getweaves.com/) implanta operaciones gestionadas con IA sobre lo
 - [Servicios](https://getweaves.com/servicios/): atención al cliente, seguimiento comercial, administración e integraciones; qué gestionamos y cómo se implanta.
 - [Diagnóstico gratuito](https://getweaves.com/pages/diagnostico-gratuito.html): revisamos volumen, fricción, sistemas y excepciones de un proceso del equipo.
 - [Planes e inversión](https://getweaves.com/pages/planes-precios.html): qué incluye cada fase y cómo se calcula la inversión mensual.
+- [Weaves Security](https://getweaves.com/security/): auditorías de seguridad para webs, aplicaciones, automatizaciones y agentes de IA.
 - [Quiénes somos](https://getweaves.com/pages/quienes-somos.html): cómo trabajamos.
 - [Contacto](https://getweaves.com/pages/contacto.html): cuéntanos qué proceso frena a tu equipo.
 

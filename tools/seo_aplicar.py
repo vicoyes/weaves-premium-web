@@ -27,6 +27,11 @@ P = {
    "Atención al cliente, seguimiento comercial, administración e integraciones. Qué gestionamos, cómo se implanta y qué se mide antes de escalar.",
    "Servicios", "Automatización de procesos con IA para empresas.", "0.9", None),
 
+ "security/index.html": (
+   "Weaves Security — Auditorías de seguridad digital",
+   "Auditorías de seguridad para sitios web, aplicaciones, automatizaciones y agentes de IA con supervisión humana.",
+   "Weaves Security", "Auditorías de seguridad digital.", "0.9", None),
+
  "sectores/index.html": (
    "Sectores: automatización por tipo de negocio | Weaves",
    "Tiendas online, clínicas, academias, despachos, restaurantes y proyectos digitales. Los problemas que se repiten y qué se puede automatizar.",
