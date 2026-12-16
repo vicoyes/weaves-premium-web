@@ -47,13 +47,13 @@ Weaves (https://getweaves.com/) implanta operaciones gestionadas con IA sobre lo
 
 ## English
 
-- [Home](https://getweaves.com/en/index.html)
-- [Services](https://getweaves.com/en/services/index.html)
-- [Weaves Security](https://getweaves.com/en/security/index.html): security audits for websites, applications, automations, and AI agents, with human oversight.
-- [Industries](https://getweaves.com/en/industries/index.html)
-- [Case studies](https://getweaves.com/en/cases/index.html)
+- [Home](https://getweaves.com/en/)
+- [Services](https://getweaves.com/en/services/)
+- [Weaves Security](https://getweaves.com/en/security/): security audits for websites, applications, automations, and AI agents, with human oversight.
+- [Industries](https://getweaves.com/en/industries/)
+- [Case studies](https://getweaves.com/en/cases/)
 - [About](https://getweaves.com/en/about.html)
-- [Blog](https://getweaves.com/en/blog/index.html)
+- [Blog](https://getweaves.com/en/blog/)
 - [Contact](https://getweaves.com/en/contact.html)
 
 ## Legal
