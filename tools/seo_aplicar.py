@@ -32,6 +32,11 @@ P = {
    "Auditorías de seguridad para sitios web, aplicaciones, automatizaciones y agentes de IA con supervisión humana.",
    "Weaves Security", "Auditorías de seguridad digital.", "0.9", None),
 
+ "en/security/index.html": (
+   "Weaves Security — Digital security audits",
+   "Security audits for websites, applications, automations, and AI agents, carried out with AI and reviewed by a human specialist.",
+   "Weaves Security", "Digital security audits.", "0.9", None),
+
  "sectores/index.html": (
    "Sectores: automatización por tipo de negocio | Weaves",
    "Tiendas online, clínicas, academias, despachos, restaurantes y proyectos digitales. Los problemas que se repiten y qué se puede automatizar.",
